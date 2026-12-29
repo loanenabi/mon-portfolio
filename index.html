@@ -65,6 +65,12 @@
  .work-card:hover .work-image,.painting-card:hover .work-image{box-shadow:0 22px 44px rgba(23,23,21,.18)}
 }
 .work-card.rv.on,.painting-card.rv.on{transition:opacity 1.2s ease,translate 1.2s ease,transform .4s}
+.hero-art{background:#fbfaf6}
+.hero-art img{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
+.hero-art img.vu{opacity:1}
+.hero-art img+img{object-fit:contain;filter:none;padding:18px}
+.hero-stamp{z-index:1}
+.hero-art{cursor:pointer}
 </style></head>
 <body>
 <div class="wrap">
@@ -86,5 +92,27 @@ if('IntersectionObserver' in window){
  els.forEach(el=>{el.classList.add('rv');io.observe(el)});
 }
 addEventListener('keydown',e=>{if(e.key==='Escape'){const t=document.querySelector('.lightbox:target .close,.tee-page:target .tee-back');if(t)t.click()}});
+})();
+</script><script>
+(()=>{
+const box=document.querySelector('.hero-art'),first=box.querySelector('img'),stamp=box.querySelector('.hero-stamp');
+first.classList.add('vu');
+const cards=[...document.querySelectorAll('.work-card,.painting-card')];
+const list=[{img:first,card:cards.find(c=>c.querySelector('h3').textContent==='Magnolia')}];
+cards.forEach(card=>{
+ if(/^(Chat|Ornement)/.test(card.querySelector('h3').textContent))return;
+ const im=card.querySelector('img'),n=document.createElement('img');
+ n.src=im.src;n.alt=im.alt;box.insertBefore(n,stamp);list.push({img:n,card});
+});
+let cur=list[0],file=[];
+const suivant=()=>{
+ if(!file.length){file=list.filter(x=>x!==cur);for(let i=file.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[file[i],file[j]]=[file[j],file[i]]}}
+ cur.img.classList.remove('vu');cur=file.pop();cur.img.classList.add('vu');
+};
+setInterval(suivant,2000);
+const aller=()=>{const c=cur.card;c.scrollIntoView({behavior:'smooth',block:'center'});c.focus({preventScroll:true})};
+box.tabIndex=0;box.setAttribute('role','link');box.setAttribute('aria-label','Voir cette création');
+box.addEventListener('click',aller);
+box.addEventListener('keydown',e=>{if(e.key==='Enter')aller()});
 })();
 </script></body></html>
